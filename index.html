@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SpeakPolish" />
+  <title>SpeakPolish — 英文潤飾與語音播放</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">✨</div>
+        <div class="brand-text">
+          <h1>SpeakPolish</h1>
+          <button id="engine-badge" class="engine-badge" type="button" title="點擊切換設定">
+            <span class="dot"></span>
+            <span id="engine-badge-text">免費文法模式</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="history-btn" class="icon-btn" type="button" aria-label="歷史紀錄" title="歷史紀錄">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" type="button" aria-label="切換深淺色主題" title="切換主題">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" type="button" aria-label="設定" title="API 與語音設定">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Setup Hint Banner (hidden if API key configured or dismissed) -->
+      <div id="api-tip-banner" class="tip-banner hidden">
+        <div class="tip-content">
+          <strong>提示：</strong>目前使用免費基礎文法檢查。前往 <button type="button" class="link-btn" id="open-settings-inline">設定</button> 輸入 Gemini 或 OpenAI API Key，即可解鎖 AI 道地潤飾與單字升級！
+        </div>
+        <button type="button" class="tip-close" id="dismiss-tip-btn" aria-label="關閉提示">✕</button>
+      </div>
+
+      <!-- Input Card -->
+      <section class="card input-card" aria-label="英文輸入區">
+        <div class="card-header">
+          <span class="card-title">輸入你的英文內容</span>
+          <div class="card-tools">
+            <button id="sample-btn" class="chip-btn" type="button">範例</button>
+            <button id="paste-btn" class="chip-btn" type="button">貼上</button>
+            <button id="clear-btn" class="chip-btn" type="button">清空</button>
+          </div>
+        </div>
+
+        <textarea
+          id="input-text"
+          class="text-input"
+          rows="4"
+          placeholder="在這裡輸入或口述英文句子，例如：I am very interesting about this job and I want to discuss with you about the salary..."
+          autocapitalize="sentences"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+
+        <div class="input-meta">
+          <span id="char-count" class="char-count">0 字元 / 0 字</span>
+          <span class="tone-label">修飾語氣：</span>
+        </div>
+
+        <div class="tone-pills" role="radiogroup" aria-label="修飾語氣選擇">
+          <button type="button" class="tone-pill active" data-tone="natural">自然道地</button>
+          <button type="button" class="tone-pill" data-tone="casual">日常口語</button>
+          <button type="button" class="tone-pill" data-tone="professional">商務專業</button>
+          <button type="button" class="tone-pill" data-tone="concise">精簡俐落</button>
+          <button type="button" class="tone-pill" data-tone="academic">學術正式</button>
+        </div>
+
+        <button id="polish-btn" class="primary-btn" type="button">
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+          <span id="polish-btn-text">✨ 修飾文法與單字</span>
+        </button>
+      </section>
+
+      <!-- Result Card -->
+      <section id="result-section" class="card result-card hidden" aria-label="修飾結果區">
+        <div class="card-header">
+          <div class="segmented-control" role="tablist" aria-label="檢視模式">
+            <button id="tab-clean" class="seg-btn active" type="button" role="tab" aria-selected="true">修飾結果</button>
+            <button id="tab-diff" class="seg-btn" type="button" role="tab" aria-selected="false">差異對照</button>
+          </div>
+          <span id="result-tone-badge" class="tone-badge">自然道地</span>
+        </div>
+
+        <div id="polished-clean-view" class="polished-text" tabindex="0"></div>
+        <div id="polished-diff-view" class="polished-text diff-view hidden"></div>
+
+        <!-- Audio Playback Bar -->
+        <div class="audio-bar">
+          <div class="audio-main-controls">
+            <button id="play-btn" class="play-btn" type="button">
+              <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="play-btn-text">播放語音</span>
+            </button>
+            <button id="stop-btn" class="stop-btn hidden" type="button" aria-label="停止播放" title="停止">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <button id="loop-btn" class="toggle-pill" type="button" aria-pressed="false" title="單句循環跟讀">
+              🔁 循環
+            </button>
+            <button id="speed-btn" class="toggle-pill" type="button" title="切換語速">
+              1.0x
+            </button>
+          </div>
+          <div class="audio-status-row">
+            <span id="tts-status-text" class="tts-status">準備就緒</span>
+            <button id="quick-voice-btn" class="link-btn small" type="button">切換口音/語音</button>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="copy-btn" class="secondary-btn" type="button">📋 複製英文</button>
+          <button id="reuse-btn" class="secondary-btn" type="button">✏️ 帶回輸入框</button>
+        </div>
+      </section>
+
+      <!-- Explanation & Vocabulary Card -->
+      <section id="notes-section" class="card notes-card hidden" aria-label="修改說明與單字建議">
+        <div class="card-header">
+          <span class="card-title">修改說明與單字解析</span>
+        </div>
+
+        <div id="overall-feedback" class="feedback-box hidden"></div>
+
+        <div id="changes-container" class="notes-group hidden">
+          <h3 class="notes-subtitle">文法與表達修正</h3>
+          <ul id="changes-list" class="changes-list"></ul>
+        </div>
+
+        <div id="vocab-container" class="notes-group hidden">
+          <h3 class="notes-subtitle">進階單字升級</h3>
+          <ul id="vocab-list" class="vocab-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden persistent audio element for mobile Safari/Chrome playback -->
+  <audio id="tts-audio" playsinline preload="auto"></audio>
+
+  <!-- Settings Modal / Bottom Sheet -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h2 id="settings-title">設定 API 與語音</h2>
+        <button id="close-settings-btn" class="icon-btn" type="button" aria-label="關閉設定">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- AI Provider Section -->
+        <div class="setting-group">
+          <label class="setting-label">文法與單字修飾引擎</label>
+          <div class="provider-grid">
+            <button type="button" class="provider-card" data-provider="gemini">
+              <strong>Gemini AI</strong>
+              <span>推薦・道地潤飾</span>
+            </button>
+            <button type="button" class="provider-card" data-provider="openai">
+              <strong>OpenAI / 相容</strong>
+              <span>GPT / Groq / Ollama</span>
+            </button>
+            <button type="button" class="provider-card" data-provider="languagetool">
+              <strong>免費檢查</strong>
+              <span>免 Key・LanguageTool</span>
+            </button>
+            <button type="button" class="provider-card hidden" id="provider-server-btn" data-provider="server">
+              <strong>電腦伺服器</strong>
+              <span>使用本機 .env 設定</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gemini Settings -->
+        <div id="gemini-settings" class="setting-subgroup hidden">
+          <div class="setting-group">
+            <label for="gemini-key" class="setting-label">Gemini API Key</label>
+            <div class="input-with-eye">
+              <input id="gemini-key" type="password" placeholder="AIzaSy..." autocomplete="off" />
+              <button type="button" class="eye-btn" data-target="gemini-key" aria-label="顯示或隱藏金鑰">👁️</button>
+            </div>
+            <p class="setting-help">金鑰只會儲存在你的手機瀏覽器本機空間（localStorage），不會上傳至其他伺服器。</p>
+          </div>
+          <div class="setting-group">
+            <label for="gemini-model" class="setting-label">Gemini 模型</label>
+            <input id="gemini-model" type="text" placeholder="gemini-2.5-flash" />
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-fill="gemini-model" data-value="gemini-2.5-flash">gemini-2.5-flash</button>
+              <button type="button" class="preset-chip" data-fill="gemini-model" data-value="gemini-2.5-pro">gemini-2.5-pro</button>
+              <button type="button" class="preset-chip" data-fill="gemini-model" data-value="gemini-2.0-flash">gemini-2.0-flash</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OpenAI Settings -->
+        <div id="openai-settings" class="setting-subgroup hidden">
+          <div class="setting-group">
+            <label for="openai-key" class="setting-label">API Key</label>
+            <div class="input-with-eye">
+              <input id="openai-key" type="password" placeholder="sk-..." autocomplete="off" />
+              <button type="button" class="eye-btn" data-target="openai-key" aria-label="顯示或隱藏金鑰">👁️</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label for="openai-base" class="setting-label">API Base URL</label>
+            <input id="openai-base" type="url" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="setting-group">
+            <label for="openai-model" class="setting-label">模型名稱</label>
+            <input id="openai-model" type="text" placeholder="gpt-4o-mini" />
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-fill="openai-model" data-value="gpt-4o-mini">gpt-4o-mini</button>
+              <button type="button" class="preset-chip" data-fill="openai-model" data-value="gpt-4o">gpt-4o</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LanguageTool info -->
+        <div id="languagetool-settings" class="setting-subgroup hidden">
+          <div class="info-box">
+            使用 LanguageTool 公開 API 免費檢查文法與拼字，無需 API Key。若要進階的單字升級、語氣改寫與中文解析，建議切換為 Gemini 或 OpenAI。
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- TTS Settings -->
+        <div class="setting-group">
+          <label for="tts-engine" class="setting-label">語音播放引擎 (TTS)</label>
+          <select id="tts-engine">
+            <option value="webspeech">手機/瀏覽器內建語音（免費・免網路也可用）</option>
+            <option value="openai">OpenAI 自然語音（需填寫上方 OpenAI Key）</option>
+            <option value="edge" id="tts-edge-option" disabled>Edge 神經網路語音（需連線電腦 server.py）</option>
+          </select>
+        </div>
+
+        <div id="webspeech-tts-settings" class="setting-subgroup">
+          <div class="setting-group">
+            <label for="tts-accent" class="setting-label">英語口音篩選</label>
+            <select id="tts-accent">
+              <option value="en-US">美式英語 (en-US)</option>
+              <option value="en-GB">英式英語 (en-GB)</option>
+              <option value="en-AU">澳式英語 (en-AU)</option>
+              <option value="all">全部英語語音</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label for="tts-voice" class="setting-label">選擇發音人</label>
+            <select id="tts-voice"></select>
+          </div>
+        </div>
+
+        <div id="openai-tts-settings" class="setting-subgroup hidden">
+          <div class="setting-group">
+            <label for="openai-tts-voice" class="setting-label">OpenAI 語音角色</label>
+            <select id="openai-tts-voice">
+              <option value="nova">Nova（女聲・自然親切）</option>
+              <option value="alloy">Alloy（中性・清晰平衡）</option>
+              <option value="echo">Echo（男聲・沉穩）</option>
+              <option value="onyx">Onyx（男聲・低沉播報）</option>
+              <option value="shimmer">Shimmer（女聲・柔和）</option>
+              <option value="fable">Fable（溫潤敘事）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="edge-tts-settings" class="setting-subgroup hidden">
+          <div class="setting-group">
+            <label for="edge-tts-voice" class="setting-label">Edge 神經網路語音</label>
+            <select id="edge-tts-voice">
+              <option value="en-US-AriaNeural">Aria（美式女聲・極自然）</option>
+              <option value="en-US-AndrewNeural">Andrew（美式男聲・極自然）</option>
+              <option value="en-US-JennyNeural">Jenny（美式女聲・對話感）</option>
+              <option value="en-GB-SoniaNeural">Sonia（英式女聲）</option>
+              <option value="en-GB-RyanNeural">Ryan（英式男聲）</option>
+              <option value="en-AU-NatashaNeural">Natasha（澳式女聲）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="slider-header">
+            <label for="tts-rate" class="setting-label">預設語速</label>
+            <span id="tts-rate-value" class="slider-val">1.0x</span>
+          </div>
+          <input id="tts-rate" type="range" min="0.6" max="1.4" step="0.05" value="1.0" />
+        </div>
+
+        <button id="save-settings-btn" class="primary-btn" type="button">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal / Bottom Sheet -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h2 id="history-title">最近潤飾紀錄</h2>
+        <div class="header-actions">
+          <button id="clear-history-btn" class="chip-btn danger" type="button">全部清除</button>
+          <button id="close-history-btn" class="icon-btn" type="button" aria-label="關閉紀錄">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="history-empty" class="empty-state">還沒有紀錄喔！輸入英文並點擊修飾後，會自動儲存在這裡方便隨時複習與聽發音。</div>
+        <ul id="history-list" class="history-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
